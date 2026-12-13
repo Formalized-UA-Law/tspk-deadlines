@@ -81,4 +81,40 @@ theorem hour_is_not_a_full_day :
         { num := 3, den := 1, span := Span.fullDay, dayKind := DayKind.plain }
       = false := by decide
 
+/-- For every pair of terms, a different span makes ordering fail. -/
+theorem le_false_on_different_span (a b : Term) (h : a.span ≠ b.span) :
+    Term.le a b = false := by
+  rcases a with ⟨_, _, sa, _⟩
+  rcases b with ⟨_, _, sb, _⟩
+  cases sa <;> cases sb <;> first | contradiction | rfl
+
+/-- For every pair of terms, a different day kind makes ordering fail. -/
+theorem le_false_on_different_day_kind (a b : Term) (h : a.dayKind ≠ b.dayKind) :
+    Term.le a b = false := by
+  rcases a with ⟨_, _, sa, ka⟩
+  rcases b with ⟨_, _, sb, kb⟩
+  have hk : (ka == kb) = false := by
+    cases ka <;> cases kb <;> first | contradiction | rfl
+  unfold Term.le
+  rw [hk]
+  cases sa == sb <;> rfl
+
+/-- For every pair of terms, a different span makes equality fail. -/
+theorem eq_false_on_different_span (a b : Term) (h : a.span ≠ b.span) :
+    Term.eq a b = false := by
+  rcases a with ⟨na, da, sa, _⟩
+  rcases b with ⟨nb, db, sb, _⟩
+  have hs : (sa == sb) = false := by
+    cases sa <;> cases sb <;> first | contradiction | rfl
+  unfold Term.eq
+  rw [hs]
+  cases decide (na = nb) <;> cases decide (da = db) <;> rfl
+
+/-- Every term is less than or equal to itself. -/
+theorem le_refl (a : Term) : Term.le a a = true := by
+  rcases a with ⟨n, d, s, k⟩
+  unfold Term.le
+  cases s <;> cases k <;>
+    simp only [decide_eq_true (Nat.le_refl (n * d))] <;> rfl
+
 end TspkDeadlines
