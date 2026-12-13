@@ -1,0 +1,6 @@
+name = "tspkDeadlines"
+version = "0.1.0"
+defaultTargets = ["TspkDeadlines"]
+
+[[lean_lib]]
+name = "TspkDeadlines"
